@@ -142,12 +142,14 @@ class QRCode:
         self.data_list.append(segment)
 
     def make(self, *, mask_pattern: Optional[int] = None) -> None:
-        """Perform the actual generation of the QR matrix. The result is in ``matrix``.
+        """Perform the actual generation of the QR matrix. The result is in ``matrix``. If the
+        data doesn't fit, there is a RuntimeError, and ``matrix`` is None.
 
         :param int mask_pattern: The mask to use, 0 to 7. If you leave it out, all of them are
           tried and the best is used, as the standard demands. A fixed mask is faster and needs
           less RAM, but the code may have large areas or patterns that are harder to scan.
         """
+        self.matrix = None  # never leave an old code there; this also frees its RAM
         if mask_pattern is not None and not 0 <= mask_pattern < self._MASKS:
             raise ValueError(f"mask_pattern must be 0 to {self._MASKS - 1}")
         if not self.type or self.type == self._automatic:

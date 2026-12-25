@@ -119,9 +119,13 @@ class TestMiniQR(unittest.TestCase):
                 enc(b"abc", **_args)
         _qr = adafruit_miniqr.QRCode(qr_type=1)
         _qr.add_data(b"abc")
+        _qr.make()
+        self.assertIsNotNone(_qr.matrix)
         for _m in (-1, 8):
             with self.assertRaises(ValueError):
                 _qr.make(mask_pattern=_m)
+        self.assertIsNone(_qr.matrix)  # not the old code
+        _qr.make()
         _qr.add_data(b"abcdefghijklmnop")
         with self.assertRaises(RuntimeError):  # programs try one size after the other like this
             _qr.make()
