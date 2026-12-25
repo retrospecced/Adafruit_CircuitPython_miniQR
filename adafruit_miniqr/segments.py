@@ -35,20 +35,25 @@ except ImportError:
 from adafruit_miniqr import _ALPHANUMERIC_SET, ALPHANUMERIC, BYTE, KANJI, NUMERIC, RAW, _BitBuffer
 
 
-def split(data: Union[bytes, str], qr_type: int = 1) -> "List[Segment]":
+def split(data: Union[bytes, str], qr_type: int = 1, *, micro: bool = False) -> "List[Segment]":
     """Split data into segments of different kinds, so that it takes as little room as possible
     (ISO/IEC 18004:2006, Annex J). ``QRCode.add_data`` uses one kind for all that you give it. Mixed
     data, such as capital letters and a long number, can get smaller this way.
 
     :param data: The data. Text is stored as UTF-8.
-    :param int qr_type: The size that you expect. It only matters if it is 1 to 9, 10 to 26 or 27
-      to 40, because the headers differ in length.
+    :param int qr_type: The size that you expect, because the headers differ in length. For a QR
+      code it only matters if it is 1 to 9, 10 to 26 or 27 to 40.
+    :param bool micro: True for a Micro QR code, with the size 1 to 4
     """
     if isinstance(data, str):
         data = data.encode("utf-8")
-    group = (qr_type > 9) + (qr_type > 26)
+    # The mode indicator and the character count for NUMERIC, ALPHANUMERIC and BYTE (Table 3)
+    if micro:
+        headers = (qr_type * 2 + 1, qr_type * 2, qr_type * 2)
+    else:
+        headers = ((14, 13, 12), (16, 15, 20), (18, 17, 20))[(qr_type > 9) + (qr_type > 26)]
     # All lengths are in sixths of a bit: a digit takes 10/3 bits and a letter 11/2
-    headers = [bits[group] * 6 for bits in ((14, 16, 18), (13, 15, 17), (12, 20, 20))]
+    headers = [bits * 6 for bits in headers]
     # The shortest length so far, if the last character is stored as NUMERIC, ALPHANUMERIC or BYTE
     lengths = headers
     # For each character and kind, the kind of the character before it: 2 bits each

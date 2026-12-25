@@ -290,7 +290,7 @@ class TestKinds(unittest.TestCase):
 
     def test_split_is_shortest(self):
         # Against all possibilities
-        for text in ("AB12345", "a123456", "ABCDEFa", "12ABC$a", "1234aAB"):
+        for text in ("AB12345", "a123456", "ABCDEFa", "12ABC$a", "1234aAB", "a123a12"):
             possible = []
             for character in text:
                 kinds = [2]
@@ -299,7 +299,14 @@ class TestKinds(unittest.TestCase):
                 elif character.isupper() or character == "$":
                     kinds = [1, 2]
                 possible.append(kinds)
-            for size, headers in ((1, (14, 13, 12)), (10, (16, 15, 20)), (27, (18, 17, 20))):
+            for size, micro, headers in (
+                (1, False, (14, 13, 12)),
+                (10, False, (16, 15, 20)),
+                (27, False, (18, 17, 20)),
+                (2, True, (5, 4, 4)),
+                (3, True, (7, 6, 6)),
+                (4, True, (9, 8, 8)),
+            ):
                 shortest = 1 << 20
                 for kinds in itertools.product(*possible):
                     length = 0
@@ -308,7 +315,7 @@ class TestKinds(unittest.TestCase):
                         length += headers[kind]
                         length += (-(-n * 10 // 3), -(-n * 11 // 2), n * 8)[kind]
                     shortest = min(shortest, length)
-                result = segments.split(text, size)
+                result = segments.split(text, size, micro=micro)
                 self.assertEqual(sum(headers[s[0]] + s[2] for s in result), shortest)
 
 
@@ -343,6 +350,17 @@ class TestMicro(unittest.TestCase):
                     self.assertEqual((symbol.version, symbol.level), (version, name))
                     expected = data if isinstance(data, bytes) else data.encode()
                     self.assertEqual(symbol.data, expected * count)
+
+    def test_split(self):
+        # In size 3, a separate segment for each "123" is one bit shorter than bytes for all
+        parts = segments.split("a123a123", 3, micro=True)
+        self.assertEqual([part[0] for part in parts], [2, 0, 2, 0])
+        qr, symbol = make(*parts, micro=True, qr_type=3)
+        self.assertEqual((qr._length(3), symbol.data), (62, b"a123a123"))
+        # Letters are not possible in size 1, and bytes not in size 2
+        for text, size in (("A", 1), ("a", 2)):
+            with self.assertRaises(RuntimeError):
+                make(*segments.split(text, size, micro=True), micro=True, qr_type=size)
 
     def test_masks(self):
         for mask in range(4):
