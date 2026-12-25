@@ -231,7 +231,15 @@ class TestKinds(unittest.TestCase):
         text = b"\x81\x40\x9f\xfc\xe0\x40\xeb\xbf"
         _, symbol = make(segments.kanji(text))
         self.assertEqual(symbol.segments, [("kanji", text)])
-        for wrong in (b"\x81", b"ab", b"\xa0\x40", b"\xeb\xc0", b"\x93\xfa\x93"):
+        for wrong in (
+            b"\x81",
+            b"ab",
+            b"\xa0\x40",
+            b"\xeb\xc0",
+            b"\x93\xfa\x93",
+            b"\x82\x30",
+            b"\x82\x7f",
+        ):
             with self.assertRaises(ValueError):
                 segments.kanji(wrong)
 

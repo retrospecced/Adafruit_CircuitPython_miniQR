@@ -104,7 +104,9 @@ def kanji(data: bytes) -> "Segment":
     buffer = _BitBuffer((count * 13 + 7) // 8)
     for i in range(0, len(data), 2):
         value = data[i] << 8 | data[i + 1] if i + 1 < len(data) else 0
-        if not (0x8140 <= value <= 0x9FFC or 0xE040 <= value <= 0xEBBF):
+        low = value & 0xFF
+        known = 0x8140 <= value <= 0x9FFC or 0xE040 <= value <= 0xEBBF
+        if not (known and 0x40 <= low <= 0xFC and low != 0x7F):
             raise ValueError("Not a Shift JIS character of 2 bytes")
         value -= 0x8140 if value < 0xE000 else 0xC140
         buffer.put((value >> 8) * 0xC0 + (value & 0xFF), 13)
