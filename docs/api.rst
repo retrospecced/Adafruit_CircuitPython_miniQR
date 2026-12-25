@@ -6,3 +6,15 @@
 
 .. automodule:: adafruit_miniqr
    :members:
+
+.. automodule:: adafruit_miniqr.masks
+   :members:
+
+.. automodule:: adafruit_miniqr.large
+   :members:
+
+.. automodule:: adafruit_miniqr.segments
+   :members:
+
+.. automodule:: adafruit_miniqr.micro
+   :members:

@@ -39,7 +39,7 @@ classifiers = [
 dynamic = ["dependencies", "optional-dependencies"]
 
 [tool.setuptools]
-py-modules = ["adafruit_miniqr"]
+packages = ["adafruit_miniqr"]
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
