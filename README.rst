@@ -66,6 +66,44 @@ Usage Example
 	qr.make()
 	print(qr.matrix)
 
+``qr.matrix[x, y]`` is ``True`` where the code is dark. (0, 0) is at the top left. Leave a light margin
+of 4 modules on all sides when you display the code. Many phones can do with less, but the standard
+demands it. Dark modules on a light background are read best.
+
+What is loaded
+==============
+
+``import adafruit_miniqr`` only loads what the sizes 1 to 9 need. The rest is in files of its own.
+You can delete those that you don't use, to save space.
+
+============================  ================================================  =========================
+File                          What it does                                      When it is loaded
+============================  ================================================  =========================
+``__init__``                  Sizes 1 to 9 with digits, letters and bytes       Always
+``masks``                     Finds the best of the 8 masks                     By ``make()``, unless you
+                                                                                give it a ``mask_pattern``
+``large``                     Sizes 10 to 40                                    When the data needs them
+``segments``                  Kanji, character sets (ECI), GS1, mixed data,     When you import it
+                              one message in up to 16 codes
+``micro``                     Micro QR codes                                    When you import it
+============================  ================================================  =========================
+
+Which size fits on a display
+============================
+
+=======================  ==================================  =======================================
+Height of the display    Largest size, with its margin       Data at error correction level L
+=======================  ==================================  =======================================
+16 pixels                Micro QR code M1 (15 pixels)        5 digits
+32 pixels                1 (29 pixels)                       17 bytes, 25 letters or 41 digits
+64 pixels                9 (61 pixels)                       230 bytes, 335 letters or 552 digits
+128 pixels               25 (125 pixels)                     1273 bytes, 1853 letters or 3057 digits
+240 pixels or more       40 (185 pixels)                     2953 bytes, 4296 letters or 7089 digits
+=======================  ==================================  =======================================
+
+This is with one pixel for each module. A smaller code with larger modules is easier to scan. Letters
+are capital letters, digits, spaces and ``$%*+-./:``. Everything else is stored as bytes.
+
 Documentation
 =============
 

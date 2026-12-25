@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2021 ladyada for Adafruit Industries
+# SPDX-FileCopyrightText: 2026 retrospecced
 # SPDX-License-Identifier: MIT
 
 import board
@@ -8,8 +9,8 @@ import adafruit_miniqr
 
 
 def bitmap_QR(matrix):
-    # monochome (2 color) palette
-    BORDER_PIXELS = 2
+    # the standard demands 4 light modules on all sides
+    BORDER_PIXELS = 4
 
     # bitmap the size of the screen, monochrome (2 colors)
     bitmap = displayio.Bitmap(

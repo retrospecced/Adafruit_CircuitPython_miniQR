@@ -88,6 +88,58 @@ class TestMiniQR(unittest.TestCase):
                     _qr.make(mask_pattern=_m)
                     self.assertTrue(_qr.matrix is not None)
 
+    def test_orientation(self):
+        # matrix[x, y]: the corner without a finder pattern is at the lower right, the module that
+        # is always dark is in column 8, and the timing patterns are in row 6 and column 6
+        _m = enc(b"abc", qr_type=1)
+        for _x, _y in ((0, 0), (20, 0), (0, 20)):
+            self.assertTrue(_m[_x, _y])
+        self.assertTrue(_m[8, 13])
+        self.assertEqual([_m[_x, 6] for _x in range(8, 13)], [True, False, True, False, True])
+        rows = repr(_m).split("\n")
+        self.assertEqual([_c == "X" for _c in rows[13]], [_m[_x, 13] for _x in range(21)])
+        self.assertEqual(_m.buffer[13 * _m.stride + 1] & 0x80, 0x80)
+
+    def test_matrix(self):
+        _m = adafruit_miniqr.QRBitMatrix(9, 2)
+        _m[8, 1] = 1
+        self.assertEqual((_m.stride, bytes(_m.buffer)), (2, b"\0\0\0\x80"))
+        self.assertEqual(repr(_m), ".........\n........X\n")
+        _m[8, 1] = False
+        self.assertFalse(any(_m.buffer))
+        for _key in ((9, 0), (0, 2), (-1, 0), (0, -1)):
+            with self.assertRaises(IndexError):
+                _m[_key]
+            with self.assertRaises(IndexError):
+                _m[_key] = True
+
+    def test_errors(self):
+        for _args in ({"qr_type": 41}, {"qr_type": -1}, {"error_correct": 4}):
+            with self.assertRaises(ValueError):
+                enc(b"abc", **_args)
+        _qr = adafruit_miniqr.QRCode(qr_type=1)
+        _qr.add_data(b"abc")
+        for _m in (-1, 8):
+            with self.assertRaises(ValueError):
+                _qr.make(mask_pattern=_m)
+        _qr.add_data(b"abcdefghijklmnop")
+        with self.assertRaises(RuntimeError):  # programs try one size after the other like this
+            _qr.make()
+        self.assertIsNone(_qr.matrix)
+        with self.assertRaises(RuntimeError):
+            enc(b"a" * 2954)
+
+    def test_more_data(self):
+        # The automatic size grows with the data, and a code without data is possible
+        _qr = adafruit_miniqr.QRCode()
+        _qr.make()
+        self.assertEqual(_qr.type, 1)
+        for _size in (2, 3, 4):
+            _qr.add_data(b"abcdefgh" * 3)
+            _qr.make(mask_pattern=0)
+            self.assertEqual(_qr.type, _size)
+            self.assertEqual(_qr.matrix.width, _size * 4 + 17)
+
     def test_qr_maximum(self):
         msg = bytes([random.randrange(32, 127) for i in range(230)])
         _a = enc(msg)
