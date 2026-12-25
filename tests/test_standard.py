@@ -349,6 +349,12 @@ class TestMicro(unittest.TestCase):
             _, symbol = make("hello", micro=True, mask_pattern=mask)
             self.assertEqual(symbol.mask, mask)
 
+    def test_empty(self):
+        # Also a code without data gets a size that has the level
+        for level, version in ((None, 1), ("L", 2), ("M", 2), ("Q", 4)):
+            _, symbol = make(micro=True, error_correct=LEVELS.get(level))
+            self.assertEqual((symbol.version, symbol.level, symbol.data), (version, level, b""))
+
     def test_errors(self):
         for args in (
             {"qr_type": 5},
@@ -360,10 +366,12 @@ class TestMicro(unittest.TestCase):
                 make("1", micro=True, **args)
         for args in (
             {"qr_type": 1, "error_correct": adafruit_miniqr.L},
+            {"qr_type": 1, "error_correct": adafruit_miniqr.M},
             {"qr_type": 3, "error_correct": adafruit_miniqr.Q},
         ):
-            with self.assertRaises(RuntimeError):
-                make("1", micro=True, **args)
+            for data in ((), ("1",)):
+                with self.assertRaises(ValueError):
+                    make(*data, micro=True, **args)
         with self.assertRaises(ValueError):
             make(segments.eci(26), "1", micro=True)
 

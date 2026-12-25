@@ -61,6 +61,8 @@ class MicroQRCode(QRCode):
     def _size(self) -> int:
         if not 1 <= self.type <= 4:
             raise ValueError("qr_type must be 1 to 4")
+        if self._symbol_number(self.type) < 0:
+            raise ValueError("This size doesn't have this error correction level")
         return self.type * 2 + 9
 
     def _smallest_type(self) -> int:
@@ -80,7 +82,7 @@ class MicroQRCode(QRCode):
     def _capacity(self, qr_type: int) -> Tuple[int, int, int]:
         number = self._symbol_number(qr_type)
         if number < 0:
-            return 0, 0, 1
+            return -1, 0, 1  # no room, not even for an empty text
         return _DATA_BITS[number], _CORRECTION[number], 1
 
     def _header(self, kind: int, qr_type: int) -> Tuple[int, int, int]:
